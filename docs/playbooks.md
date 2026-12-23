@@ -41,12 +41,21 @@ app first. The runner stops only its own Rust process.
 - To audit the resolved graphs, run `npm --prefix web audit` and `cargo audit`
   with an installed RustSec checker. Investigate results against the actual lockfiles.
 
+## Verify a change across languages
+
+Follow the [Python portability exercise](../portable/README.md) for an independent
+check. To include it in the browser suite, activate the Python environment from
+that exercise and run `FJELL_VERIFY_PORTABLE=1 bash scripts/browsers.sh`. CI runs
+this combination after the Python unit tests. Use the same isolated PostgreSQL
+instance for both processes. The verifier rejects a writable transaction.
+
 ## Add a field without exposing the full Item
 
 1. Describe who may see the field and add a negative test for a second account.
    Keep private fields out of the public graph selection.
 2. Update the server-owned graph schema and selection, then the Rust response type
-   and its validation. Test missing, malformed and oversized values.
+   and its validation. Review the Python projection and GraphQL query in
+   `portable/verify.py` as well. Test missing, malformed and oversized values.
 3. Review the SDL diff from `cargo run --locked -- --schema`. Update the checked
    contract only for intended changes. Extend the React parser and query together.
 4. Capture the statement from a pristine synthetic fixture using the GET in

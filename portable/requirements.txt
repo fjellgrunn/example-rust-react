@@ -1,0 +1,10 @@
+# These are optional independent Python previews. The web server does not need Python.
+fjell-cache @ git+https://github.com/fjellgrunn/python-cache@e71cf8525f33515cd9d2fef7864176678455f733
+fjell-core @ git+https://github.com/fjellgrunn/python-core@a52f559c3d45a30109ca53cae544a382e5309e34
+fjell-graph-api @ git+https://github.com/fjellgrunn/python-graph-api@e76f81feb8be8f5643b2227861fafd69dee9735c
+fjell-lib @ git+https://github.com/fjellgrunn/python-lib@de490f7139c5bb06c2ad94a1c955e20b31ee093d
+fjell-lib-fs @ git+https://github.com/fjellgrunn/python-lib-fs@0fe32363c9d360e31f6ad09454b572d5aa213c83
+fjell-lib-sql @ git+https://github.com/fjellgrunn/python-lib-sql@f3514bd8d2bae6df3c2cd7302bc0349d8c1404b3
+fjell-types @ git+https://github.com/fjellgrunn/python-types@deb16285d7f57ea5e4dc99bd98cae6e60ede4511
+fjell-validation @ git+https://github.com/fjellgrunn/python-validation@f35f435b939695f5b3b4d2dd4ee6f919e76302f2
+psycopg[binary]==3.3.10

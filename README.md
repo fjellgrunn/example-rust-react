@@ -64,6 +64,14 @@ at reviewed Git commits. The endpoint contracts use `fjell-types`, `fjell-core`,
 selection over a transaction's scoped rows. GraphQL is a separate client interface.
 React uses the TypeScript `@fjell/types`, `@fjell/validation` and `@fjell/providers` packages.
 
+## Read the same ledger in Python
+
+[Run the optional portability exercise](portable/README.md). Using a read-only
+PostgreSQL transaction, a separate Python process copies the scoped Items to
+temporary files, rebuilds a SQLite index, evicts a cache entry and recomputes
+the Rust graph projection. It compares the result with both APIs. No Python
+dependencies are needed to run the React and Rust application.
+
 ## Limits and safeguards
 
 - This is a **local teaching application with synthetic data**. Its server principal is

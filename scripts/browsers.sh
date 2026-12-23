@@ -27,6 +27,9 @@ for attempt in $(seq 1 45);do
   kill -0 "$server"
   if curl --noproxy '*' -fs --max-time 3 -o /dev/null "$url/";then
     npm --prefix web run test:browser
+    if [[ "${FJELL_VERIFY_PORTABLE:-0}" == "1" ]]; then
+      python3 portable/verify.py
+    fi
     exit 0
   fi
   sleep 1

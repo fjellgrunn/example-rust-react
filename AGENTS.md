@@ -28,3 +28,11 @@ or publish the local service. The fixed account is a teaching device. The server
 must enforce it, regardless of the account in the URL or query.
 Keep dependencies pinned to reviewed upstream commits, retain both lockfiles
 and verify the application from a checkout without sibling directories.
+
+## Cross-language regression check
+
+For any change to storage, keys or projection, use the [Python exercise](portable/README.md).
+Preserve its explicit read-only database transaction and temporary directory.
+Compare the full trusted copies first and the public views separately. The
+independent reader must reject another account's entry and a malformed or
+truncated snapshot. The CI browser job runs this check after both APIs write.

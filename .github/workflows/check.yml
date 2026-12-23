@@ -31,6 +31,14 @@ jobs:
         working-directory: web
       - run: npx playwright install --with-deps chromium
         working-directory: web
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install -r portable/requirements.txt && python3 -m pip check
+      - run: python3 -m unittest discover -s portable
       - run: bash scripts/browsers.sh
         env:
+          FJELL_VERIFY_PORTABLE: "1"
+          FJELL_DEMO_DB_PORT: ${{ job.services.postgres.ports[5432] }}
+          FJELL_DEMO_DB_PASSWORD: disposable
           FJELL_TEST_DATABASE_URL: postgresql://fjell:disposable@127.0.0.1:${{ job.services.postgres.ports[5432] }}/fjell_demo

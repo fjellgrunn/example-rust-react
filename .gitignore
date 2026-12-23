@@ -7,3 +7,9 @@
 .env.*
 *.log
 /web/dist-guide
+/.venv
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
