@@ -1,0 +1,63 @@
+{
+  "account": {
+    "parents": [],
+    "fields": [
+      "label"
+    ],
+    "edges": {
+      "statements": {
+        "kind": "children",
+        "target": "statement"
+      }
+    }
+  },
+  "statement": {
+    "parents": [
+      "account"
+    ],
+    "fields": [
+      "status",
+      "currency"
+    ],
+    "edges": {
+      "account": {
+        "kind": "parent",
+        "target": "account"
+      },
+      "entries": {
+        "kind": "children",
+        "target": "entry"
+      }
+    }
+  },
+  "entry": {
+    "parents": [
+      "statement",
+      "account"
+    ],
+    "fields": [
+      "amountMinor",
+      "currency",
+      "category",
+      "revision",
+      "postedOn"
+    ],
+    "edges": {
+      "statement": {
+        "kind": "parent",
+        "target": "statement"
+      },
+      "merchant": {
+        "kind": "ref",
+        "target": "merchant",
+        "ref": "merchant"
+      }
+    }
+  },
+  "merchant": {
+    "parents": [],
+    "fields": [
+      "name"
+    ]
+  }
+}

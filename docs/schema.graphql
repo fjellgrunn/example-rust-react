@@ -1,0 +1,79 @@
+type Account {
+	key: PrimaryKey!
+	label: String!
+}
+
+"""
+A projection cannot be deserialized as a complete Fjell Item.
+"""
+type Entry {
+	key: EntryKey!
+	amountMinor: Int!
+	currency: String!
+	category: String!
+	postedOn: String!
+	revision: Int!
+	merchant: Merchant
+}
+
+type EntryKey {
+	kt: String!
+	pk: Int!
+	loc: [Location!]!
+}
+
+type Location {
+	kt: String!
+	lk: String!
+}
+
+type Merchant {
+	key: PrimaryKey!
+	name: String!
+}
+
+type Mutation {
+	"""
+	Accept only a category and a revision. The server reads the complete Item.
+	"""
+	recategorize(account: String!, month: String!, number: Int!, category: String!, expectedRevision: Int!): Entry!
+}
+
+type PrimaryKey {
+	kt: String!
+	pk: String!
+}
+
+type Query {
+	"""
+	The account is checked against the server-owned demo principal.
+	"""
+	statement(account: String!, month: String!): Statement!
+}
+
+type Statement {
+	key: StatementKey!
+	account: Account!
+	status: String!
+	currency: String!
+	entries: [Entry!]!
+}
+
+type StatementKey {
+	kt: String!
+	pk: String!
+	loc: [Location!]!
+}
+
+"""
+Directs the executor to include this field or fragment only when the `if` argument is true.
+"""
+directive @include(if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+"""
+Directs the executor to skip this field or fragment when the `if` argument is true.
+"""
+directive @skip(if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+schema {
+	query: Query
+	mutation: Mutation
+}

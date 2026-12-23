@@ -1,0 +1,30 @@
+{
+  "select": [
+    "status",
+    "currency"
+  ],
+  "expand": {
+    "account": {
+      "select": [
+        "label"
+      ]
+    },
+    "entries": {
+      "select": [
+        "amountMinor",
+        "currency",
+        "category",
+        "revision",
+        "postedOn"
+      ],
+      "limit": 50,
+      "expand": {
+        "merchant": {
+          "select": [
+            "name"
+          ]
+        }
+      }
+    }
+  }
+}

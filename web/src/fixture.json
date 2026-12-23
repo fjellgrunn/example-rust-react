@@ -1,0 +1,219 @@
+{
+  "key": {
+    "kt": "statement",
+    "pk": "2026-11",
+    "loc": [
+      {
+        "kt": "account",
+        "lk": "acct-7"
+      }
+    ]
+  },
+  "account": {
+    "key": {
+      "kt": "account",
+      "pk": "acct-7"
+    },
+    "label": "Travel"
+  },
+  "status": "open",
+  "currency": "USD",
+  "entries": [
+    {
+      "key": {
+        "kt": "entry",
+        "pk": 6,
+        "loc": [
+          {
+            "kt": "statement",
+            "lk": "2026-11"
+          },
+          {
+            "kt": "account",
+            "lk": "acct-7"
+          }
+        ]
+      },
+      "amountMinor": -675,
+      "currency": "USD",
+      "category": "meals",
+      "postedOn": "2026-11-11",
+      "revision": 1,
+      "merchant": {
+        "key": {
+          "kt": "merchant",
+          "pk": "m-14"
+        },
+        "name": "Field Coffee"
+      }
+    },
+    {
+      "key": {
+        "kt": "entry",
+        "pk": 5,
+        "loc": [
+          {
+            "kt": "statement",
+            "lk": "2026-11"
+          },
+          {
+            "kt": "account",
+            "lk": "acct-7"
+          }
+        ]
+      },
+      "amountMinor": -15800,
+      "currency": "USD",
+      "category": "lodging",
+      "postedOn": "2026-11-09",
+      "revision": 1,
+      "merchant": {
+        "key": {
+          "kt": "merchant",
+          "pk": "m-13"
+        },
+        "name": "Horizon Lodge"
+      }
+    },
+    {
+      "key": {
+        "kt": "entry",
+        "pk": 4,
+        "loc": [
+          {
+            "kt": "statement",
+            "lk": "2026-11"
+          },
+          {
+            "kt": "account",
+            "lk": "acct-7"
+          }
+        ]
+      },
+      "amountMinor": -6400,
+      "currency": "USD",
+      "category": "travel",
+      "postedOn": "2026-11-07",
+      "revision": 1,
+      "merchant": {
+        "key": {
+          "kt": "merchant",
+          "pk": "m-12"
+        },
+        "name": "Northline Rail"
+      }
+    },
+    {
+      "key": {
+        "kt": "entry",
+        "pk": 3,
+        "loc": [
+          {
+            "kt": "statement",
+            "lk": "2026-11"
+          },
+          {
+            "kt": "account",
+            "lk": "acct-7"
+          }
+        ]
+      },
+      "amountMinor": -4250,
+      "currency": "USD",
+      "category": "meals",
+      "postedOn": "2026-11-05",
+      "revision": 1,
+      "merchant": {
+        "key": {
+          "kt": "merchant",
+          "pk": "m-11"
+        },
+        "name": "Salt & Pine"
+      }
+    },
+    {
+      "key": {
+        "kt": "entry",
+        "pk": 2,
+        "loc": [
+          {
+            "kt": "statement",
+            "lk": "2026-11"
+          },
+          {
+            "kt": "account",
+            "lk": "acct-7"
+          }
+        ]
+      },
+      "amountMinor": -1800,
+      "currency": "USD",
+      "category": "travel",
+      "postedOn": "2026-11-04",
+      "revision": 1,
+      "merchant": {
+        "key": {
+          "kt": "merchant",
+          "pk": "m-10"
+        },
+        "name": "Harbor Ferry"
+      }
+    },
+    {
+      "key": {
+        "kt": "entry",
+        "pk": 1,
+        "loc": [
+          {
+            "kt": "statement",
+            "lk": "2026-11"
+          },
+          {
+            "kt": "account",
+            "lk": "acct-7"
+          }
+        ]
+      },
+      "amountMinor": -2300,
+      "currency": "USD",
+      "category": "maps",
+      "postedOn": "2026-11-02",
+      "revision": 1,
+      "merchant": {
+        "key": {
+          "kt": "merchant",
+          "pk": "m-9"
+        },
+        "name": "North Pier Books"
+      }
+    },
+    {
+      "key": {
+        "kt": "entry",
+        "pk": 0,
+        "loc": [
+          {
+            "kt": "statement",
+            "lk": "2026-11"
+          },
+          {
+            "kt": "account",
+            "lk": "acct-7"
+          }
+        ]
+      },
+      "amountMinor": -1250,
+      "currency": "USD",
+      "category": "books",
+      "postedOn": "2026-11-02",
+      "revision": 1,
+      "merchant": {
+        "key": {
+          "kt": "merchant",
+          "pk": "m-9"
+        },
+        "name": "North Pier Books"
+      }
+    }
+  ]
+}

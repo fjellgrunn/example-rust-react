@@ -1,0 +1,28 @@
+[package]
+name = "fjell-example-rust-react"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "Apache-2.0"
+description = "One account ledger through Fjell, PostgreSQL, REST, GraphQL and React"
+publish = false
+
+[dependencies]
+fjell-lib = { git = "https://github.com/fjellgrunn/rust-lib", rev = "a312afbd9ae31ae1521e5e6417519af0c1c408ea" }
+fjell-graph-api = { git = "https://github.com/fjellgrunn/rust-graph-api", rev = "2a948e77f5e712af5c440107c008a68d3f10cd5e" }
+fjell-validation = { git = "https://github.com/fjellgrunn/rust-validation", rev = "3a6840a1b4d2cd8f3fe49d2b20e1df134fb1c66f" }
+fjell-types = { git = "https://github.com/fjellgrunn/rust-types", rev = "30fabcb2547019050ce87bb88fb2a0e5c5b86843" }
+fjell-core = { git = "https://github.com/fjellgrunn/rust-core", rev = "a602d1ae9855724473ce6608e3fe611f3bc51943" }
+fjell-http-api = { git = "https://github.com/fjellgrunn/rust-http-api", rev = "498540b438e82639729866843aef83e8643cbca2" }
+fjell-lib-sql = { git = "https://github.com/fjellgrunn/rust-lib-sql", rev = "730a0b8bef386e710f690081aa667719a875a0b2", features = ["postgres"] }
+async-graphql = { version = "7.2.1", default-features = false }
+axum = "0.8.9"
+time = { version = "0.3.55", features = ["macros", "parsing", "formatting"] }
+postgres = "0.19"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "net"] }
+tower-http = {version = "0.7", features = ["fs"]}
+
+[dev-dependencies]
+tower = {version = "0.5", features = ["util"]}
