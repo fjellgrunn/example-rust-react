@@ -1,0 +1,64 @@
+{
+  "format": "fjell.agent/1",
+  "id": "example-rust-react",
+  "title": "Rust service and React client",
+  "role": "example-rust-react",
+  "language": "general",
+  "distribution": {
+    "name": "example-rust-react",
+    "channel": "example",
+    "version": null,
+    "entry": "AGENTS.md"
+  },
+  "decision": {
+    "when": "A browser may receive the same business view through REST and GraphQL. A real end-to-end test must exercise the shared server-side decision.",
+    "skip": "A project adopting one type or one adapter need not copy a complete application.",
+    "boundary": "The application defines its GraphQL schema and service policy. Fjell's graph selection API is a separate interface."
+  },
+  "integration": {
+    "surface": [
+      "src/api.rs",
+      "web/src/api.ts"
+    ],
+    "approach": "Inspect the Rust data boundary and the typed front-end client together. Compare GraphQL variables with the REST parameters. Run the service test on a private PostgreSQL instance.",
+    "discovery": "Start at the root of the checked-out project. Match its revision to the consuming lockfile or the example's edition."
+  },
+  "exercise": {
+    "task": "Start the isolated application with its fixtures. Fetch the same allowed entry through both transports and compare the fields the React view uses.",
+    "accept": "Both transports agree on identity and the visible amount. One allowed edit at the observed revision is reflected on the next read.",
+    "reject": "Replay the edit at its old revision and try another account. Require the winner to remain unchanged and keep private fields out of either response.",
+    "report": "Report the two response shapes, transaction outcome and rendered state without cookies or authorization headers."
+  },
+  "evidence": {
+    "repository": "https://github.com/fjellgrunn/example-rust-react",
+    "revision": "851c510f8b672db42cf3d2d0c16c23efc3a4627d",
+    "referenceVersion": null,
+    "path": "src/data/tests.rs",
+    "sha256": "004651773920c86f38d2763f57dfc9ce18fe15bb5df9fa5cb01ec0df795b20f9",
+    "url": "https://github.com/fjellgrunn/example-rust-react/blob/851c510f8b672db42cf3d2d0c16c23efc3a4627d/src/data/tests.rs",
+    "requirements": "Use the documented private PostgreSQL lab for service tests. Check the Rust API and web client independently.",
+    "sourceCommands": [
+      "cargo test --locked",
+      "cd web",
+      "npm ci",
+      "npm test"
+    ]
+  },
+  "related": [
+    "rust",
+    "lib-sequelize",
+    "graph-api"
+  ],
+  "reading": {
+    "integration": "agent/use.md",
+    "test": "agent/verify.md",
+    "workflow": "agent/SKILL.md",
+    "api": "agent/api.md"
+  },
+  "permissions": {
+    "instructions": "advisory",
+    "externalWrites": false,
+    "productionData": false,
+    "exampleData": "synthetic"
+  }
+}
