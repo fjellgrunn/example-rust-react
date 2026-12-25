@@ -1,4 +1,10 @@
+[![Fjell Travel Ledger · Rust + React. PostgreSQL, REST and GraphQL.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/example-rust-react.jpg)](https://getfjell.com/rust-react.html)
+
+[Field guide](https://getfjell.com/rust-react.html) · [Library map](https://getfjell.com/architecture.html) · [For agents](https://getfjell.com/agents.html)
+
 # Fjell Ledger
+
+> Compare the REST and GraphQL answers from one Rust service. Repeat a stale edit and check that the first change is preserved.
 
 **One PostgreSQL statement, two public interfaces, one React application.**
 
