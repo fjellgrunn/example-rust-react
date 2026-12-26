@@ -58,7 +58,18 @@ test("a stale tab cannot submit even when both lineups have two players", async 
   page,
 }) => {
   await open(page);
-  decide("correct", await revision(page));
+  const observed = await revision(page);
+  // Hold the reviewed POST in transit until a real owner process commits.
+  await page.route(
+    route,
+    async (request) => {
+      expect(request.request().method()).toBe("POST");
+      expect(request.request().postDataJSON().expectedRevision).toBe(observed);
+      decide("correct", observed);
+      await request.continue();
+    },
+    { times: 1 },
+  );
   await button(page, "Submit lineup").click();
   await expect(status(page)).toContainText("Roster changed");
   await expect(button(page, "Submit lineup")).toBeDisabled();

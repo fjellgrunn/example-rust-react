@@ -354,3 +354,13 @@ async fn roster_requires_a_loopback_demo_database() {
         ));
     }
 }
+
+#[test]
+fn graphql_lineup_preserves_text_identifiers() {
+    use async_graphql::{InputType, value};
+    let Ok(valid) = Lineup::parse(Some(value!({"expectedRevision":1,"players":["0","2"]}))) else {
+        panic!("text player keys must parse")
+    };
+    assert_eq!(valid.players, ["0", "2"]);
+    assert!(Lineup::parse(Some(value!({"expectedRevision":1,"players":[0,"2"]}))).is_err());
+}
