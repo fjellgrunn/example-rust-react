@@ -47,9 +47,9 @@ fn restricted_connection_and_routes() {
         "host=127.0.0.1 dbname=fjell_demo options=unsafe",
         "bad",
     ] {
-        assert!(Ledger::config(url).is_err());
+        assert!(DemoDb::config(url).is_err());
     }
-    assert!(Ledger::config("postgresql://user@127.0.0.1:55432/fjell_demo").is_ok());
+    assert!(DemoDb::config("postgresql://user@127.0.0.1:55432/fjell_demo").is_ok());
     assert_eq!(statement_key("acct-8", "2026-11"), Err(Problem::NotFound));
     for month in ["2026-1", "2026-13", "../../foo", "2026-11/"] {
         assert_eq!(statement_key(ACCOUNT, month), Err(Problem::Invalid));
@@ -291,13 +291,20 @@ async fn postgres_rest_graphql_races_and_restart() {
     let snapshot = reopened.statement(ACCOUNT, "2026-11").await.unwrap();
     assert_eq!(snapshot.entries.last(), Some(&winner));
     assert_eq!(snapshot.entries.len(), 7);
-    let blocked = reopened.slots.clone().acquire_many_owned(8).await.unwrap();
+    let blocked = reopened
+        .store
+        .slots
+        .clone()
+        .acquire_many_owned(8)
+        .await
+        .unwrap();
     assert_eq!(
         reopened.statement(ACCOUNT, "2026-11").await,
         Err(Problem::Busy)
     );
     drop(blocked);
     let rollback: Result<(), Problem> = reopened
+        .store
         .run(|tx| {
             let key = statement_key(ACCOUNT, "2026-11")?.child("entry", 0)?;
             let mut store = PostgresStore(tx);
@@ -318,6 +325,7 @@ async fn postgres_rest_graphql_races_and_restart() {
     // Force a failure *after* a write, during projection of a different entry.
     // The next read must recover the pre-mutation revision and category.
     let broken = reopened
+        .store
         .run(|tx| {
             let key = statement_key(ACCOUNT, "2026-11")?.child("entry", 1)?;
             let mut store = PostgresStore(tx);
@@ -335,6 +343,7 @@ async fn postgres_rest_graphql_races_and_restart() {
         Err(Problem::Storage)
     );
     reopened
+        .store
         .run(move |tx| {
             PostgresStore(tx).replace(&broken.1, &broken.0)?;
             Ok(())
@@ -347,6 +356,7 @@ async fn postgres_rest_graphql_races_and_restart() {
     );
     // A closed statement stays readable but neither transport may write.
     reopened
+        .store
         .run(|tx| {
             let key = statement_key(ACCOUNT, "2026-11")?;
             let mut store = PostgresStore(tx);
@@ -362,7 +372,7 @@ async fn postgres_rest_graphql_races_and_restart() {
     let closed = reopened.statement(ACCOUNT, "2026-11").await.unwrap();
     assert_eq!(closed.status, "closed");
     assert_eq!(closed.entries, snapshot.entries);
-    let db = reopened.db.clone();
+    let db = reopened.store.db.clone();
     tokio::task::spawn_blocking(move || {
         // The schema name is generated locally by this test and has no request input.
         assert!(
