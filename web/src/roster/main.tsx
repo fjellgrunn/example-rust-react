@@ -82,6 +82,8 @@ function Roster() {
         setStatus("Conflicting roster evidence. A newer revision is required.");
       }
     } else {
+      // A transport failure says nothing about the last observed evidence.
+      review.current = prior;
       setStatus(
         sending
           ? "Submission outcome unknown. Refresh before deciding whether to retry."
