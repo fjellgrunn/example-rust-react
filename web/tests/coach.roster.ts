@@ -138,3 +138,59 @@ test("responsive keyboard navigation and accessibility", async ({ page }) => {
     ).toEqual([]);
   }
 });
+
+test("a write conflict permits a fresh review at the unchanged revision", async ({
+  page,
+}) => {
+  await open(page);
+  const rev = await revision(page);
+  const initial = await page.getByRole("listitem").allTextContents();
+  let posts = 0;
+  page.on("request", (request) => {
+    if (request.method() === "POST") posts++;
+  });
+  await page.route(
+    route,
+    async (r) => {
+      expect(r.request().method()).toBe("POST");
+      await r.fulfill({ status: 409, json: { code: "CONFLICT" } });
+    },
+    { times: 1 },
+  );
+  await button(page, "Submit lineup").click();
+  await expect(button(page, "Submit lineup")).toBeDisabled();
+  await expect(page.getByRole("listitem")).toHaveCount(0);
+  await button(page, "Refresh").click();
+  await expect(page.getByRole("listitem")).toHaveText(initial);
+  expect(await revision(page)).toBe(rev);
+  expect(posts).toBe(1);
+  await button(page, "Submit lineup").click();
+  await expect(status(page)).toContainText(`accepted at revision ${rev}`);
+});
+
+test("contradictory evidence cannot be restored by replaying the same revision", async ({
+  page,
+}) => {
+  await open(page);
+  const rev = await revision(page);
+  await page.route(
+    route,
+    async (r) => {
+      const response = await r.fetch();
+      const json = await response.json();
+      json.players[0].name = "Conflicting projection";
+      await r.fulfill({ response, json });
+    },
+    { times: 1 },
+  );
+  await button(page, "Refresh").click();
+  await expect(button(page, "Refresh")).toBeEnabled();
+  await expect(page.getByRole("listitem")).toHaveCount(0);
+  await button(page, "Refresh").click();
+  await expect(button(page, "Refresh")).toBeEnabled();
+  await expect(button(page, "Submit lineup")).toBeDisabled();
+  await expect(page.getByRole("listitem")).toHaveCount(0);
+  decide("correct", rev);
+  await button(page, "Refresh").click();
+  await expect(page.getByRole("listitem")).toHaveCount(2);
+});

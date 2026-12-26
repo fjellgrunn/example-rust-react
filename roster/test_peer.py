@@ -179,3 +179,20 @@ class Consumer(unittest.TestCase):
                 with self.assertRaises(problem):
                     request()
             self.assertEqual(conn.call_count, conn.return_value.close.call_count)
+
+    def test_conflict_requires_a_fresh_review_at_the_same_or_a_newer_revision(
+        self,
+    ) -> None:
+        self.peer._observe(view())
+        with patch("peer.request", side_effect=Stale) as send:
+            with self.assertRaises(Stale):
+                self.peer.submit()
+            with self.assertRaises(Stale):
+                Peer(self.db).submit()
+            send.assert_called_once_with(lineup(view()))
+        self.assertIsNone(self.peer.offline())
+        with self.assertRaises(Stale):
+            self.peer._observe(view())
+        with patch("peer.request", return_value=view()):
+            self.assertEqual(self.peer.refresh(), view())
+        self.assertEqual(self.peer.offline(), view())
