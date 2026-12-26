@@ -58,18 +58,29 @@ function Roster() {
   const [submitted, setSubmitted] = useState(false);
   const [status, setStatus] = useState("Reading the roster…");
   const floor = useRef(0);
+  const review = useRef<View | undefined>(undefined);
 
   function failed(reason: unknown, sending: boolean) {
+    const prior = view ?? review.current;
     setView(undefined);
     setSubmitted(false);
     if (reason instanceof Fault && reason.code === "DENIED") {
-      if (view) floor.current = view.revision + 1;
+      if (prior) floor.current = prior.revision + 1;
+      review.current = undefined;
       setStatus("Access unavailable. The local lineup was cleared.");
     } else if (reason instanceof Fault && reason.code === "CONFLICT") {
-      if (view) floor.current = view.revision + 1;
-      setStatus(
-        "Roster changed. Refresh and review the new lineup before submitting.",
-      );
+      // A conditional write can lose a race without changing eligibility.
+      // Keep its evidence for comparison but block resubmission until a fresh read.
+      if (sending) {
+        review.current = prior;
+        setStatus(
+          "Submission conflict. Refresh and review the lineup before submitting.",
+        );
+      } else {
+        if (prior) floor.current = prior.revision + 1;
+        review.current = undefined;
+        setStatus("Conflicting roster evidence. A newer revision is required.");
+      }
     } else {
       setStatus(
         sending
@@ -85,8 +96,9 @@ function Roster() {
     setOffline(false);
     setStatus("Checking the authority…");
     try {
-      const next = await read(via, floor.current, view);
+      const next = await read(via, floor.current, view ?? review.current);
       floor.current = next.revision;
+      review.current = undefined;
       setView(next);
       const changed =
         view &&

@@ -119,6 +119,11 @@ and identities remain valid. The receipt records the last submission. It
 confers no eligibility and triggers no external action. Lost replies have
 an unknown outcome. Refresh and review before deciding whether to retry.
 
+Two concurrent submissions can also conflict while eligibility stays unchanged.
+A fresh identical roster at the observed revision permits another review. If two
+reads disagree at the same revision, the client waits for a newer revision.
+A denial clears the cached players and requires a fresh grant.
+
 ## Run the Python peer and browser checks
 
 Use Python 3.12, Chromium for Playwright and a clean installation in `web`.

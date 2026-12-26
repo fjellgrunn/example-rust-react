@@ -180,12 +180,16 @@ class Peer:
         offered = view["revision"]
         if status == "denied" and not fresh:
             raise Denied
+        if status == "review" and not fresh:
+            raise Stale
         if offered < rev:
             return "older"
         if offered == rev:
             if status == "denied":
                 raise Denied
             if previous == raw:
+                if status == "review":
+                    self._save(rev, "observed", raw)
                 return "duplicate"
             self._save(rev, "disputed")
             return "disputed"
@@ -211,6 +215,12 @@ class Peer:
             raise Stale
         try:
             result = request(lineup(observed))
+        except Stale:
+            # A concurrent submission may leave this roster revision unchanged.
+            # Keep its bytes for comparison, but require a live read before retry.
+            rev, _, body = self._state()
+            self._save(rev, "review", body)
+            raise
         except Denied:
             self._save(observed["revision"], "denied")
             raise

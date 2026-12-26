@@ -71,7 +71,7 @@ test("a stale tab cannot submit even when both lineups have two players", async 
     { times: 1 },
   );
   await button(page, "Submit lineup").click();
-  await expect(status(page)).toContainText("Roster changed");
+  await expect(status(page)).toContainText("Submission conflict");
   await expect(button(page, "Submit lineup")).toBeDisabled();
   await expect(page.getByRole("listitem")).toHaveCount(0);
   await button(page, "Refresh").click();
