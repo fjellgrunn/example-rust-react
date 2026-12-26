@@ -168,29 +168,60 @@ test("a write conflict permits a fresh review at the unchanged revision", async 
   await expect(status(page)).toContainText(`accepted at revision ${rev}`);
 });
 
-test("contradictory evidence cannot be restored by replaying the same revision", async ({
-  page,
-}) => {
-  await open(page);
-  const rev = await revision(page);
-  await page.route(
-    route,
-    async (r) => {
-      const response = await r.fetch();
-      const json = await response.json();
-      json.players[0].name = "Conflicting projection";
-      await r.fulfill({ response, json });
-    },
-    { times: 1 },
-  );
-  await button(page, "Refresh").click();
-  await expect(button(page, "Refresh")).toBeEnabled();
-  await expect(page.getByRole("listitem")).toHaveCount(0);
-  await button(page, "Refresh").click();
-  await expect(button(page, "Refresh")).toBeEnabled();
-  await expect(button(page, "Submit lineup")).toBeDisabled();
-  await expect(page.getByRole("listitem")).toHaveCount(0);
-  decide("correct", rev);
-  await button(page, "Refresh").click();
-  await expect(page.getByRole("listitem")).toHaveCount(2);
-});
+for (const interruption of [
+  "direct read",
+  "HTTP 503",
+  "lost acknowledgement",
+] as const) {
+  test(`contradictory evidence stays withdrawn after ${interruption}`, async ({
+    page,
+  }) => {
+    await open(page);
+    const rev = await revision(page);
+    if (interruption !== "direct read") {
+      const lost = interruption === "lost acknowledgement";
+      await page.route(
+        route,
+        async (r) => {
+          if (lost) {
+            const response = await r.fetch();
+            expect(response.ok()).toBeTruthy();
+            await r.abort();
+          } else {
+            await r.fulfill({ status: 503, json: { code: "BUSY" } });
+          }
+        },
+        { times: 1 },
+      );
+      await button(page, lost ? "Submit lineup" : "Refresh").click();
+      await expect(status(page)).toContainText(
+        lost ? "outcome unknown" : "Could not confirm",
+      );
+      await expect(button(page, "Submit lineup")).toBeDisabled();
+      await expect(page.getByRole("listitem")).toHaveCount(0);
+    }
+    await page.route(
+      route,
+      async (r) => {
+        const response = await r.fetch();
+        const json = await response.json();
+        json.players[0].name = "Conflicting projection";
+        await r.fulfill({ response, json });
+      },
+      { times: 1 },
+    );
+    await button(page, "Refresh").click();
+    await expect(button(page, "Refresh")).toBeEnabled();
+    expect(await status(page).innerText()).toContain(
+      "Conflicting roster evidence",
+    );
+    await expect(page.getByRole("listitem")).toHaveCount(0);
+    await button(page, "Refresh").click();
+    await expect(button(page, "Refresh")).toBeEnabled();
+    await expect(button(page, "Submit lineup")).toBeDisabled();
+    await expect(page.getByRole("listitem")).toHaveCount(0);
+    decide("correct", rev);
+    await button(page, "Refresh").click();
+    await expect(page.getByRole("listitem")).toHaveCount(2);
+  });
+}
