@@ -24,6 +24,17 @@ This is a runnable local example. Read [the walkthrough](README.md),
 [the API contract](docs/interfaces.md) and [the playbooks](docs/playbooks.md).
 The same React source has two builds. Keep the public guide independent of the service.
 
+## Opt-in roster
+
+Read [the roster playbook](docs/roster.md) and [the consumer trial](roster/trial.py).
+Use only synthetic local PostgreSQL. Keep `--roster` and `--roster-away` separate
+from the default ledger service. The host selects the coach. Before a submission,
+the authority must recheck the grant, revision and exact ordered player identities.
+Preserve the distinction between registration number 0 and player text "0".
+A revoked client must clear its local projection on the next authority contact.
+Report the observed count, revision and outcome. Omit restricted decisions.
+Use `bash scripts/roster.sh` after the browser and database setup.
+
 ## Trace the change
 
 1. Start with a specific ledger operation and a failing test. Map its typed key,

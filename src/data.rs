@@ -82,16 +82,12 @@ pub fn statement_key(account: &str, month: &str) -> Result<Key, Problem> {
 }
 
 #[derive(Clone)]
-pub struct Ledger {
+pub(crate) struct DemoDb {
     db: Config,
     schema: String,
     slots: Arc<Semaphore>,
 }
-impl Ledger {
-    pub async fn open(url: &str) -> Result<Self, Problem> {
-        Self::prepare(url, "fjell_ledger".into()).await
-    }
-
+impl DemoDb {
     fn config(url: &str) -> Result<Config, Problem> {
         let mut db = url.parse::<Config>().map_err(|_| Problem::Invalid)?;
         if !matches!(db.get_hosts(),[Host::Tcp(host)] if host=="127.0.0.1")
@@ -105,13 +101,18 @@ impl Ledger {
         Ok(db)
     }
 
-    async fn prepare(url: &str, schema: String) -> Result<Self, Problem> {
-        let ledger = Self {
+    // Only fixed schema names and locally generated test names belong here.
+    pub(crate) async fn prepare(
+        url: &str,
+        schema: String,
+        fixture: fn() -> Result<Vec<Item>, Problem>,
+    ) -> Result<Self, Problem> {
+        let database = Self {
             db: Self::config(url)?,
             schema,
             slots: Arc::new(Semaphore::new(8)),
         };
-        let init = ledger.clone();
+        let init = database.clone();
         tokio::task::spawn_blocking(move || -> Result<(), Problem> {
             let mut client = init.db.connect(NoTls)?;
             let mut tx = client.transaction()?;
@@ -131,7 +132,7 @@ impl Ledger {
             let mut store = PostgresStore(&mut tx);
             store.initialize()?;
             if fresh {
-                let items = loads(include_str!("../fixtures/ledger.json"))?;
+                let items = fixture()?;
                 fjell_validation::validate_snapshot(&items)?;
                 for row in items {
                     store.create(&row)?;
@@ -142,10 +143,31 @@ impl Ledger {
         })
         .await
         .map_err(|_| Problem::Storage)??;
-        Ok(ledger)
+        Ok(database)
     }
 
-    async fn run<T, F>(&self, operation: F) -> Result<T, Problem>
+    #[cfg(test)]
+    pub(crate) async fn drop_test_schema(&self) {
+        let db = self.db.clone();
+        let name = self.schema.clone();
+        tokio::task::spawn_blocking(move || {
+            // The schema name is generated locally by this test and has no request input.
+            assert!(
+                name.starts_with("test_")
+                    && name
+                        .bytes()
+                        .all(|b| b.is_ascii_digit() || b"test_".contains(&b))
+            );
+            db.connect(NoTls)
+                .unwrap()
+                .batch_execute(&format!("DROP SCHEMA {name} CASCADE"))
+                .unwrap();
+        })
+        .await
+        .unwrap();
+    }
+
+    pub(crate) async fn run<T, F>(&self, operation: F) -> Result<T, Problem>
     where
         T: Send + 'static,
         F: FnOnce(&mut Transaction<'_>) -> Result<T, Problem> + Send + 'static,
@@ -176,10 +198,29 @@ impl Ledger {
         .await
         .map_err(|_| Problem::Storage)?
     }
+}
+
+#[derive(Clone)]
+pub struct Ledger {
+    store: DemoDb,
+}
+
+impl Ledger {
+    pub async fn open(url: &str) -> Result<Self, Problem> {
+        Self::prepare(url, "fjell_ledger".into()).await
+    }
+
+    async fn prepare(url: &str, schema: String) -> Result<Self, Problem> {
+        let store = DemoDb::prepare(url, schema, || {
+            Ok(loads(include_str!("../fixtures/ledger.json"))?)
+        })
+        .await?;
+        Ok(Self { store })
+    }
 
     pub async fn statement(&self, account: &str, month: &str) -> Result<Statement, Problem> {
         let key = statement_key(account, month)?;
-        self.run(move |tx| read_statement(tx, &key)).await
+        self.store.run(move |tx| read_statement(tx, &key)).await
     }
 
     pub async fn recategorize(
@@ -195,47 +236,48 @@ impl Ledger {
             return Err(Problem::Invalid);
         }
         let key = statement.child("entry", i64::from(number))?;
-        self.run(move |tx| {
-            let mut store = PostgresStore(tx);
-            let owner = statement.parent().ok_or(Problem::Storage)?;
-            active(&mut store, &owner)?;
-            if active(&mut store, &statement)?.data()["status"] != "open" {
-                return Err(Problem::Conflict);
-            }
-            let old = active(&mut store, &key)?;
-            if old.data()["revision"] != expected_revision {
-                return Err(Problem::Conflict);
-            }
-            let revision = expected_revision.checked_add(1).ok_or(Problem::Conflict)?;
-            let mut events = old.data()["events"].clone();
-            events["updated"]["at"] = json!(event_time(&events["updated"]["at"])?);
-            let next = old
-                .with_field("category", json!(category))?
-                .with_field("revision", json!(revision))?
-                .with_field("events", events)?;
-            let policy = |before: Option<&Item>, after: Option<&Item>| match (before, after) {
-                (Some(a), Some(b)) => {
-                    a.key() == &key
-                        && b.key() == &key
-                        && a.data()["amountMinor"] == b.data()["amountMinor"]
-                        && a.data()["currency"] == b.data()["currency"]
-                        && a.data()["refs"] == b.data()["refs"]
+        self.store
+            .run(move |tx| {
+                let mut store = PostgresStore(tx);
+                let owner = statement.parent().ok_or(Problem::Storage)?;
+                active(&mut store, &owner)?;
+                if active(&mut store, &statement)?.data()["status"] != "open" {
+                    return Err(Problem::Conflict);
                 }
-                _ => false,
-            };
-            Library::new(store, policy).replace(&old, &next)?;
-            // A failed projection rolls back the whole mutation.
-            let snapshot = read_statement(tx, &statement)?;
-            snapshot
-                .entries
-                .into_iter()
-                .find(|entry| entry.key.pk == number)
-                .ok_or(Problem::Storage)
-        })
-        .await
+                let old = active(&mut store, &key)?;
+                if old.data()["revision"] != expected_revision {
+                    return Err(Problem::Conflict);
+                }
+                let revision = expected_revision.checked_add(1).ok_or(Problem::Conflict)?;
+                let mut events = old.data()["events"].clone();
+                events["updated"]["at"] = json!(event_time(&events["updated"]["at"])?);
+                let next = old
+                    .with_field("category", json!(category))?
+                    .with_field("revision", json!(revision))?
+                    .with_field("events", events)?;
+                let policy = |before: Option<&Item>, after: Option<&Item>| match (before, after) {
+                    (Some(a), Some(b)) => {
+                        a.key() == &key
+                            && b.key() == &key
+                            && a.data()["amountMinor"] == b.data()["amountMinor"]
+                            && a.data()["currency"] == b.data()["currency"]
+                            && a.data()["refs"] == b.data()["refs"]
+                    }
+                    _ => false,
+                };
+                Library::new(store, policy).replace(&old, &next)?;
+                // A failed projection rolls back the whole mutation.
+                let snapshot = read_statement(tx, &statement)?;
+                snapshot
+                    .entries
+                    .into_iter()
+                    .find(|entry| entry.key.pk == number)
+                    .ok_or(Problem::Storage)
+            })
+            .await
     }
 }
-fn active(store: &mut impl Reader, key: &Key) -> Result<Item, Problem> {
+pub(crate) fn active(store: &mut impl Reader, key: &Key) -> Result<Item, Problem> {
     store
         .get(key)?
         .filter(|r| r.data()["events"]["deleted"]["at"].is_null())
@@ -259,7 +301,7 @@ fn read_statement(tx: &mut Transaction<'_>, key: &Key) -> Result<Statement, Prob
 
 // The fixture has synthetic dates. Preserve monotonic event times on machines
 // whose clock precedes those dates, including repeated edits within one millisecond.
-fn event_time(previous: &serde_json::Value) -> Result<String, Problem> {
+pub(crate) fn event_time(previous: &serde_json::Value) -> Result<String, Problem> {
     let profile = time::macros::format_description!(
         "[year]-[month]-[day]T[hour]:[minute]:[second].[subsecond digits:3]Z"
     );

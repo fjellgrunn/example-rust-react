@@ -7,3 +7,5 @@ mod projection;
 pub use api::{app, schema_sdl};
 pub use data::{Ledger, Problem};
 pub use projection::{Entry, Statement};
+
+pub mod roster;

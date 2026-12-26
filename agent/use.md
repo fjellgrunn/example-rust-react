@@ -10,7 +10,7 @@ The application defines its GraphQL schema and service policy. Fjell's graph sel
 
 ## Locate the implementation
 
-Start at the root of the checked-out project. Match its revision to the consuming lockfile or the example's edition. The expected entry in the distributed project is `AGENTS.md`. If an older artifact has no guide, compare the version and revision with the [reference checkout](https://github.com/fjellgrunn/example-rust-react/tree/851c510f8b672db42cf3d2d0c16c23efc3a4627d). Use the matching guide as an external reference.
+Start at the root of the checked-out project. Match its revision to the consuming lockfile or the example's edition. The expected entry in the distributed project is `AGENTS.md`. If an older artifact has no guide, compare the version and revision with the [reference checkout](https://github.com/fjellgrunn/example-rust-react/tree/f79396b6cdf3ceb127f1408731f363d9dddf19c7). Use the matching guide as an external reference.
 
 Use the project as a demonstration. Inspect its pinned dependencies before applying any example to an application.
 
@@ -20,13 +20,22 @@ Use the project as a demonstration. Inspect its pinned dependencies before apply
 
 Inspect the Rust data boundary and the typed front-end client together. Compare GraphQL variables with the REST parameters. Run the service test on a private PostgreSQL instance.
 
-Find the relevant definitions in [the source map](api.md). Inspect [the source example or test](https://github.com/fjellgrunn/example-rust-react/blob/851c510f8b672db42cf3d2d0c16c23efc3a4627d/src/data/tests.rs) for concrete argument shapes. Confirm imports with the package's own exports. Avoid paths inside an implementation just because an example can reach them from its source checkout.
+Find the relevant definitions in [the source map](api.md). Inspect [the source example or test](https://github.com/fjellgrunn/example-rust-react/blob/f79396b6cdf3ceb127f1408731f363d9dddf19c7/src/data/tests.rs) for concrete argument shapes. Confirm imports with the package's own exports. Avoid paths inside an implementation just because an example can reach them from its source checkout.
 
 ## Ask for a bounded change
 
 Start the isolated application with its fixtures. Fetch the same allowed entry through both transports and compare the fields the React view uses.
 
 Keep application policy separate from what a library demonstrates. Both transports agree on identity and the visible amount. One allowed edit at the observed revision is reflected on the next read. Confirm the counterexample in [the verification guide](verify.md) before enabling the change.
+
+## Compare one disconnected answer
+
+Use the [roster exercise](../docs/roster.md). Let the SQLite peer observe two
+eligible players. Stop the Rust service, advance the fixture as its host and
+start the service again. Try the old identities with the current revision.
+Require HTTP 409 and a fresh review. Keep the tenant, team, season, grant and
+ordered registration keys attached to the decision. Never export the source
+records to a coach or send private decision text in a report.
 
 ## Give the agent a starting point
 

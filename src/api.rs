@@ -15,7 +15,7 @@ use std::path::PathBuf;
 use tower_http::services::ServeDir;
 
 impl Problem {
-    fn message(self) -> (&'static str, &'static str, StatusCode) {
+    pub(crate) fn message(self) -> (&'static str, &'static str, StatusCode) {
         match self {
             Self::Invalid => (
                 "INVALID",
@@ -180,7 +180,11 @@ async fn graphql(
     input: Result<Json<async_graphql::Request>, JsonRejection>,
 ) -> Result<Json<async_graphql::Response>, Problem> {
     let Json(request) = input.map_err(|_| Problem::Invalid)?;
-    let mut response = state.graph.execute(request.data(state.ledger)).await;
+    let response = state.graph.execute(request.data(state.ledger)).await;
+    Ok(Json(sanitize(response)))
+}
+
+pub(crate) fn sanitize(mut response: async_graphql::Response) -> async_graphql::Response {
     // Validation messages can contain strings submitted by the caller.
     for error in &mut response.errors {
         if error
@@ -192,7 +196,7 @@ async fn graphql(
             error.message = "Invalid GraphQL operation.".into();
         }
     }
-    Ok(Json(response))
+    response
 }
 
 fn local_request(headers: &HeaderMap) -> bool {
@@ -210,6 +214,10 @@ fn local_request(headers: &HeaderMap) -> bool {
 }
 
 async fn boundary(request: Request, next: Next) -> Response {
+    local_boundary(request, next, "ledger").await
+}
+
+pub(crate) async fn local_boundary(request: Request, next: Next, label: &'static str) -> Response {
     if !local_request(request.headers()) {
         return StatusCode::FORBIDDEN.into_response();
     }
@@ -218,7 +226,7 @@ async fn boundary(request: Request, next: Next) -> Response {
         && request
             .headers()
             .get("x-fjell-demo")
-            .is_none_or(|v| v != "ledger")
+            .is_none_or(|v| v != label)
     {
         StatusCode::FORBIDDEN.into_response()
     } else {

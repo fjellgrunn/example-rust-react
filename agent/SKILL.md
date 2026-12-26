@@ -12,3 +12,13 @@ description: "Use when selecting or verifying example-rust-react in Fjell. Inspe
 5. Test the smallest counterexample first. Replay the edit at its old revision and try another account. Require the winner to remain unchanged and keep private fields out of either response. Only proceed after confirming the failure is meaningful.
 6. Both transports agree on identity and the visible amount. One allowed edit at the observed revision is reflected on the next read. Compare with the [verification procedure](verify.md). Separate checks run on the baseline from evidence in the application.
 7. Report the two response shapes, transaction outcome and rendered state without cookies or authorization headers. Record missing prerequisites and any assumptions. Give the reviewer the exact commands, outcomes and smallest safe reversal.
+
+## Optional roster exercise
+
+Use [the roster walkthrough](../docs/roster.md) for the disconnected coach
+task. Run `bash scripts/roster.sh` against the disposable local test database.
+Compare the identities before and after a same-count correction. Confirm that
+an in-flight submission fails after the authority advances, a lost reply
+causes no automatic retry and a denied refresh clears the projection. Keep
+the grant decision and its restricted inputs on the server. Follow the
+walkthrough's rollback steps if a check fails.

@@ -18,30 +18,35 @@
   "integration": {
     "surface": [
       "src/api.rs",
-      "web/src/api.ts"
+      "web/src/api.ts",
+      "src/roster.rs",
+      "src/roster/transport.rs",
+      "web/src/roster/client.ts",
+      "roster/peer.py"
     ],
-    "approach": "Inspect the Rust data boundary and the typed front-end client together. Compare GraphQL variables with the REST parameters. Run the service test on a private PostgreSQL instance.",
+    "approach": "Inspect the Rust data boundary and the typed front-end client together. Compare GraphQL variables with the REST parameters. Run the service test on a private PostgreSQL instance. For the roster, compare the ordered player IDs before and after a disconnected correction.",
     "discovery": "Start at the root of the checked-out project. Match its revision to the consuming lockfile or the example's edition."
   },
   "exercise": {
-    "task": "Start the isolated application with its fixtures. Fetch the same allowed entry through both transports and compare the fields the React view uses.",
-    "accept": "Both transports agree on identity and the visible amount. One allowed edit at the observed revision is reflected on the next read.",
-    "reject": "Replay the edit at its old revision and try another account. Require the winner to remain unchanged and keep private fields out of either response.",
+    "task": "Start the isolated application with its fixtures. Fetch the same allowed entry through both transports and compare the fields the React view uses. In the optional roster lab, change the lineup while the peer is offline.",
+    "accept": "Both transports agree on identity and the visible amount. One allowed edit at the observed revision is reflected on the next read. On reconnect the count stays at two and the player identities change.",
+    "reject": "Replay the edit at its old revision and try another account. Require the winner to remain unchanged and keep private fields out of either response. Reject a stale lineup even if the caller supplies the latest revision. A revoked coach must lose the projection on refresh.",
     "report": "Report the two response shapes, transaction outcome and rendered state without cookies or authorization headers."
   },
   "evidence": {
     "repository": "https://github.com/fjellgrunn/example-rust-react",
-    "revision": "851c510f8b672db42cf3d2d0c16c23efc3a4627d",
+    "revision": "f79396b6cdf3ceb127f1408731f363d9dddf19c7",
     "referenceVersion": null,
     "path": "src/data/tests.rs",
-    "sha256": "004651773920c86f38d2763f57dfc9ce18fe15bb5df9fa5cb01ec0df795b20f9",
-    "url": "https://github.com/fjellgrunn/example-rust-react/blob/851c510f8b672db42cf3d2d0c16c23efc3a4627d/src/data/tests.rs",
-    "requirements": "Use the documented private PostgreSQL lab for service tests. Check the Rust API and web client independently.",
+    "sha256": "577eb1f5dcb0f91b925fb53777ea6d152ead0b3d096138efa669c7fe98f7ce59",
+    "url": "https://github.com/fjellgrunn/example-rust-react/blob/f79396b6cdf3ceb127f1408731f363d9dddf19c7/src/data/tests.rs",
+    "requirements": "Use the disposable PostgreSQL 17 lab and FJELL_TEST_DATABASE_URL from docs/roster.md. Install Node.js 24, Rust, Python 3.12 and Playwright Chromium. Run only on synthetic fixtures.",
     "sourceCommands": [
-      "cargo test --locked",
-      "cd web",
-      "npm ci",
-      "npm test"
+      "cargo test --locked -- --include-ignored",
+      "npm --prefix web ci",
+      "npm --prefix web run check",
+      "npm --prefix web test",
+      "bash scripts/roster.sh"
     ]
   },
   "related": [
