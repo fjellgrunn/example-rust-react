@@ -372,22 +372,7 @@ async fn postgres_rest_graphql_races_and_restart() {
     let closed = reopened.statement(ACCOUNT, "2026-11").await.unwrap();
     assert_eq!(closed.status, "closed");
     assert_eq!(closed.entries, snapshot.entries);
-    let db = reopened.store.db.clone();
-    tokio::task::spawn_blocking(move || {
-        // The schema name is generated locally by this test and has no request input.
-        assert!(
-            name.starts_with("test_")
-                && name
-                    .bytes()
-                    .all(|b| b.is_ascii_digit() || b"test_".contains(&b))
-        );
-        db.connect(NoTls)
-            .unwrap()
-            .batch_execute(&format!("DROP SCHEMA {name} CASCADE"))
-            .unwrap();
-    })
-    .await
-    .unwrap();
+    reopened.store.drop_test_schema().await;
 }
 
 #[test]

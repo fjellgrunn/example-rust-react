@@ -146,6 +146,27 @@ impl DemoDb {
         Ok(database)
     }
 
+    #[cfg(test)]
+    pub(crate) async fn drop_test_schema(&self) {
+        let db = self.db.clone();
+        let name = self.schema.clone();
+        tokio::task::spawn_blocking(move || {
+            // The schema name is generated locally by this test and has no request input.
+            assert!(
+                name.starts_with("test_")
+                    && name
+                        .bytes()
+                        .all(|b| b.is_ascii_digit() || b"test_".contains(&b))
+            );
+            db.connect(NoTls)
+                .unwrap()
+                .batch_execute(&format!("DROP SCHEMA {name} CASCADE"))
+                .unwrap();
+        })
+        .await
+        .unwrap();
+    }
+
     pub(crate) async fn run<T, F>(&self, operation: F) -> Result<T, Problem>
     where
         T: Send + 'static,
