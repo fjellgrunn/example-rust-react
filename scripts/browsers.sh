@@ -29,6 +29,10 @@ for attempt in $(seq 1 45);do
     npm --prefix web run test:browser
     if [[ "${FJELL_VERIFY_PORTABLE:-0}" == "1" ]]; then
       python3 portable/verify.py
+      # Reuse this verified loopback port with the separate roster service.
+      cleanup
+      trap - EXIT
+      bash scripts/roster.sh
     fi
     exit 0
   fi

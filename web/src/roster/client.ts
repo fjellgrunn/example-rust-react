@@ -21,6 +21,7 @@ const coordinate: Coordinate<"registration", "season", "team", "tenant"> = {
   scopes: [],
   toString: () => "registration • season • team • tenant",
 };
+export const registrationPath = coordinate.toString();
 const query = `query Roster($tenant:String!, $team:String!, $season:String!) {
   roster(tenant:$tenant, team:$team, season:$season) {
     view tenant team season revision count

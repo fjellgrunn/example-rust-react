@@ -10,7 +10,14 @@ import {
   WifiOff,
 } from "lucide-react";
 import { Mark } from "../Scenery";
-import { Fault, read, submit, type Protocol, type View } from "./client";
+import {
+  Fault,
+  read,
+  registrationPath,
+  submit,
+  type Protocol,
+  type View,
+} from "./client";
 import "@fontsource-variable/dm-sans";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./style.css";
@@ -262,7 +269,8 @@ function Roster() {
           )}
           <p>
             Choose <strong>Reconnect</strong>. The count stays at two. One
-            player changes.
+            player changes. Each registration keeps its complete key, nearest
+            parent first ({registrationPath}).
           </p>
         </details>
         <footer>

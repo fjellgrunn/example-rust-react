@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { parse, read, submit } from "./client";
+import { parse, read, registrationPath, submit } from "./client";
 
 const first = {
   registration: {
@@ -39,6 +39,7 @@ function reply(data: unknown, status = 200) {
 }
 
 test("keeps the complete registration, player type and numeric zero", () => {
+  expect(registrationPath).toBe("registration • season • team • tenant");
   expect(view).toEqual({ revision: 1, count: 2, players: [first, second] });
   expect(parse({ ...raw, count: 0, players: [] })).toEqual({
     revision: 1,
