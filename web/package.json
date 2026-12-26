@@ -8,10 +8,12 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && vite build",
+    "build:roster": "tsc -p tsconfig.json && vite build --mode roster --outDir dist-roster",
+    "test:roster": "playwright test --config playwright.roster.config.ts",
     "test": "vitest run src",
     "test:browser": "playwright test",
-    "format": "prettier --write src tests index.html *.ts",
-    "check": "prettier --check src tests index.html *.ts && tsc -p tsconfig.json",
+    "format": "prettier --write src tests index.html roster.html *.ts",
+    "check": "prettier --check src tests index.html roster.html *.ts && tsc -p tsconfig.json",
     "build:guide": "tsc -p tsconfig.json && vite build --mode guide --outDir dist-guide",
     "preview:guide": "vite preview --host 127.0.0.1 --port 4318 --strictPort --outDir dist-guide"
   },
