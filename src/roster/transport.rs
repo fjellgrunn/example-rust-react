@@ -143,15 +143,22 @@ async fn boundary(request: Request, next: Next) -> Response {
 impl Roster {
     pub fn app(self, assets: PathBuf) -> Router {
         let graph = schema();
-        Router::new()
-            .route_service("/", ServeFile::new(assets.join("roster.html")))
+        let router = Router::new();
+        // The React client has a fixed north coach scope. South is API-only.
+        let router = if self.tenant == TENANT {
+            router
+                .route_service("/", ServeFile::new(assets.join("roster.html")))
+                .fallback_service(ServeDir::new(assets))
+        } else {
+            router
+        };
+        router
             .route(
                 "/api/tenants/{tenant}/teams/{team}/seasons/{season}/roster",
                 get(read).post(submit),
             )
             .route("/api/graphql", post(graphql))
             .route("/schema.graphql", get(|| async { schema().sdl() }))
-            .fallback_service(ServeDir::new(assets))
             .layer(DefaultBodyLimit::max(16_384))
             .layer(middleware::from_fn(boundary))
             .with_state(App {

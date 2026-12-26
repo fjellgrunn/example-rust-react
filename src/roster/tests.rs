@@ -67,6 +67,8 @@ fn reject_invalid_joins_and_missing_or_ambiguous_decisions() {
         json!({"player":{"key":{"kt":"team","pk":"0"}}}),
         json!({"player":{"key":{"kt":"player","pk":"1"}}}),
         json!({"player":{"key":{"kt":"player","pk":0}}}),
+        json!({"player":{"key":{"kt":"player","pk":" "}}}),
+        json!({"player":{"key":{"kt":"player","pk":"x".repeat(65)}}}),
         json!({"player":{"key":{"kt":"player","pk":"0","loc":[{"kt":"tenant","lk":"north"}]}}}),
         json!({"player":{"key":{"kt":"player","pk":"away-0"}}}),
     ] {
@@ -93,6 +95,11 @@ fn reject_string_registration_zero_and_oversize_scopes() {
     let (mut store, owner) = fixture();
     let first = active(&mut store, &owner.key().child("registration", 0).unwrap()).unwrap();
     let mut body = first.data().clone();
+    body["key"]["pk"] = json!(-1);
+    let negative = Item::new(body.clone()).unwrap();
+    store.create(&negative).unwrap();
+    assert_eq!(project(&mut store, TENANT, &owner), Err(Problem::Storage));
+    store.remove(&negative).unwrap();
     body["key"]["pk"] = json!("0");
     store.create(&Item::new(body.clone()).unwrap()).unwrap();
     assert_eq!(project(&mut store, TENANT, &owner), Err(Problem::Storage));
@@ -181,6 +188,16 @@ async fn two_coaches_one_owner_race_and_revocation() {
         tenant: "south",
     }
     .app("web/dist-roster".into());
+    let schema_request = Request::get("/schema.graphql")
+        .header("host", "localhost")
+        .body(Body::empty())
+        .unwrap();
+    let sdl = router.clone().oneshot(schema_request).await.unwrap();
+    assert_eq!(sdl.status(), 200);
+    let body = to_bytes(sdl.into_body(), 16384).await.unwrap();
+    let schema_text = std::str::from_utf8(&body).unwrap();
+    assert!(schema_text.contains("submit("));
+    assert!(!schema_text.contains("clearance"));
     let first = call(&router, PATH, Value::Null, 200).await;
     assert_eq!(
         call(&router, GRAPH, read(TENANT), 200).await["data"]["roster"],
@@ -274,7 +291,15 @@ async fn two_coaches_one_owner_race_and_revocation() {
         authority.decide(2, Decision::Restore).await,
         Err(Problem::Conflict)
     );
+    assert_eq!(
+        authority.decide(1, Decision::Correct).await,
+        Err(Problem::Conflict)
+    );
     assert_eq!(authority.decide(2, Decision::Revoke).await, Ok(3));
+    assert_eq!(
+        authority.decide(3, Decision::Revoke).await,
+        Err(Problem::Conflict)
+    );
     call(&router, PATH, lineup, 404).await;
     call(&router, PATH, Value::Null, 404).await;
     assert_eq!(
@@ -318,4 +343,14 @@ async fn two_coaches_one_owner_race_and_revocation() {
     .await
     .unwrap();
     db.drop_test_schema().await;
+}
+
+#[tokio::test]
+async fn roster_requires_a_loopback_demo_database() {
+    for coach in [Coach::North, Coach::South] {
+        assert!(matches!(
+            Roster::open("postgresql://user@127.0.0.1/production", coach).await,
+            Err(Problem::Invalid)
+        ));
+    }
 }

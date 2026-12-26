@@ -30,12 +30,12 @@ def require(condition: bool, failure: str) -> None:
 
 
 @contextmanager
-def service() -> Iterator[None]:
+def service(*, away: bool = False) -> Iterator[None]:
     require(1024 <= PORT <= 65535, "Choose an unprivileged port.")
     with socket.socket() as check:
         check.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         check.bind(("127.0.0.1", PORT))
-    with subprocess.Popen([BINARY, "--roster"]) as server:
+    with subprocess.Popen([BINARY, "--roster-away" if away else "--roster"]) as server:
         try:
             for _ in range(100):
                 require(server.poll() is None, "Service failed to start.")
@@ -91,6 +91,15 @@ def trial(folder: Path) -> None:
         stale = lineup(first)
         exchange("GET", PATH.replace("north", "south"), 404)
         exchange("POST", PATH.replace("north", "south"), 404, stale)
+
+    with service(away=True):
+        away_view = exchange("GET", PATH.replace("north", "south"), 200)
+        require(away_view["players"][0]["player"]["pk"] == "away-0", "Wrong coach.")
+        exchange("GET", PATH, 404)
+        exchange("POST", PATH, 404, stale)
+        print(
+            "Two host principals · overlapping registration zero · both directions denied"
+        )
 
     with closing(sqlite3.connect(cache)) as db:
         peer = Peer(db)

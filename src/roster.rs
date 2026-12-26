@@ -22,6 +22,13 @@ const TEAM: &str = "harbor";
 const SEASON: &str = "2026";
 const LIMIT: usize = 50;
 
+/// Selected at startup, never from a request header or URL.
+#[derive(Clone, Copy)]
+pub enum Coach {
+    North,
+    South,
+}
+
 #[derive(Clone)]
 pub struct Roster {
     store: DemoDb,
@@ -185,10 +192,13 @@ fn submit(
 }
 
 impl Roster {
-    pub async fn open(url: &str) -> Result<Self, Problem> {
+    pub async fn open(url: &str, coach: Coach) -> Result<Self, Problem> {
         Ok(Self {
             store: DemoDb::prepare(url, "fjell_roster".into(), fixture::items).await?,
-            tenant: TENANT,
+            tenant: match coach {
+                Coach::North => TENANT,
+                Coach::South => "south",
+            },
         })
     }
 

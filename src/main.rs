@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 use fjell_example_rust_react::{
     Ledger, app,
-    roster::{Decision, Roster},
+    roster::{Coach, Decision, Roster},
     schema_sdl,
 };
 use std::{env, path::PathBuf, process::ExitCode};
@@ -25,8 +25,9 @@ async fn start() -> Result<(), &'static str> {
         .unwrap_or_else(|_| "postgresql://fjell:local-demo@127.0.0.1:55432/fjell_demo".into());
     let args: Vec<_> = env::args().skip(1).collect();
     let roster = match args.as_slice() {
-        [] => false,
-        [arg] if arg == "--roster" => true,
+        [] => None,
+        [arg] if arg == "--roster" => Some(Coach::North),
+        [arg] if arg == "--roster-away" => Some(Coach::South),
         [arg, rev] => {
             let decision = match arg.as_str() {
                 "--roster-correct" => Decision::Correct,
@@ -39,7 +40,7 @@ async fn start() -> Result<(), &'static str> {
                 .ok()
                 .filter(|v| *v > 0)
                 .ok_or("Use a positive revision.")?;
-            let revision = Roster::open(&url)
+            let revision = Roster::open(&url, Coach::North)
                 .await
                 .map_err(|_| "Cannot open the roster lab.")?
                 .decide(expected, decision)
@@ -58,8 +59,8 @@ async fn start() -> Result<(), &'static str> {
         .await
         .map_err(|_| "Unable to bind the local port.")?;
     let web = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("web");
-    let (name, router) = if roster {
-        let roster = Roster::open(&url)
+    let (name, router) = if let Some(coach) = roster {
+        let roster = Roster::open(&url, coach)
             .await
             .map_err(|_| "Cannot open the roster lab.")?;
         ("Roster", roster.app(web.join("dist-roster")))
