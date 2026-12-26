@@ -16,6 +16,13 @@ what happens when two people submit the same revision.
 
 ![The React statement with entry zero selected and its three-level Item path](docs/ledger.png)
 
+## Try a disconnected team sheet
+
+[Run the optional Harbor FC roster](docs/roster.md). A correction changes the
+players while the count stays at two. Compare an offline SQLite observation
+with a fresh PostgreSQL decision through Rust REST, GraphQL and React. The
+ledger remains the default application.
+
 ## Run on your computer
 
 Use Git, stable Rust 1.89 or later, Node.js 24 with npm and Docker Compose v2.

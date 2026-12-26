@@ -82,3 +82,13 @@ name creates a separate local volume. Start only one project on port 55432 at on
 The fixture marker makes startup idempotent and does not migrate existing data.
 Plan explicit schema changes separately. Never overwrite an existing user's records
 with example data to repair a demo.
+
+## Check the disconnected roster
+
+Follow [the roster walkthrough](roster.md). With an isolated test database and
+the browser prerequisites installed, `bash scripts/roster.sh` runs the Python
+peer, the Rust API and the dedicated React build. The full cross-language
+command `FJELL_VERIFY_PORTABLE=1 bash scripts/browsers.sh` now checks both
+examples in sequence, stopping the ledger process before starting the roster.
+Reserve the port for the entire run. The tests advance the synthetic roster
+revision and restore the grant before returning.
