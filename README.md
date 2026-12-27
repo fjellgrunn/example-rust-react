@@ -1,27 +1,13 @@
-[![Fjell Travel Ledger · Rust + React. PostgreSQL, REST and GraphQL.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/example-rust-react.jpg)](https://getfjell.com/rust-react.html)
+# Fjell Ledger · PostgreSQL, Rust and React
 
-[Field guide](https://getfjell.com/rust-react.html) · [Library map](https://getfjell.com/architecture.html) · [For agents](https://getfjell.com/agents.html)
-
-# Fjell Ledger
-
-> Compare the REST and GraphQL answers from one Rust service. Repeat a stale edit and check that the first change is preserved.
-
-**One PostgreSQL statement, two public interfaces, one React application.**
+Fjell Ledger reads statement entries from PostgreSQL and updates their categories through REST or GraphQL. Both interfaces call the same Rust operation. It checks the account, full entry key and current revision before saving a change.
 
 [Try the browser example](https://getfjell.com/ledger/index.html) · [Read the walkthrough](https://getfjell.com/rust-react.html) · [Inspect the GraphQL schema](docs/schema.graphql)
 
 Entry `0` records a $12.50 purchase at North Pier Books. Change its category through REST.
-Switch to GraphQL and read the same entry. Open a second tab before the next edit to see
-what happens when two people submit the same revision.
+Switch to GraphQL and read the same entry. Load the same revision in two tabs. Save a new category in the first tab, then submit a different category in the second. The second update must fail and a fresh read must show the first change.
 
 ![The React statement with entry zero selected and its three-level Item path](docs/ledger.png)
-
-## Try a disconnected team sheet
-
-[Run the optional Harbor FC roster](docs/roster.md). A correction changes the
-players while the count stays at two. Compare an offline SQLite observation
-with a fresh PostgreSQL decision through Rust REST, GraphQL and React. The
-ledger remains the default application.
 
 ## Run on your computer
 
@@ -84,6 +70,12 @@ PostgreSQL transaction, a separate Python process copies the scoped Items to
 temporary files, rebuilds a SQLite index, evicts a cache entry and recomputes
 the Rust graph projection. It compares the result with both APIs. No Python
 dependencies are needed to run the React and Rust application.
+
+<a id="try-a-disconnected-team-sheet"></a>
+
+## Optional example · Validate an offline selection
+
+The [roster application](docs/roster.md) compares a saved SQLite result with a fresh PostgreSQL query. Both results contain two IDs, but one ID changes. The service must check permission, revision and ordered IDs when the client reconnects. Run this example separately from the ledger.
 
 ## Limits and safeguards
 

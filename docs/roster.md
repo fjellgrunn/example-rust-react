@@ -1,8 +1,8 @@
-# Two eligible players, a different lineup
+# Validate an offline selection against PostgreSQL
 
-Mina and Theo are eligible for Harbor FC. While the coach is offline the league
-corrects two suspension decisions. Liv replaces Mina. A scoreboard could still
-show **2**. A coach who submits the earlier players must get a conflict.
+The roster example stores an ordered list of player IDs and a revision. A local SQLite read can show the last observed list while the client is offline. Before accepting a submission, the Rust service rechecks the current grant, revision and ordered IDs in PostgreSQL.
+
+The fixture replaces Mina with Liv. The count remains two, so a count comparison alone would accept an obsolete selection. A submission using the old revision must return a conflict.
 
 ![Harbor FC at the first revision in the local React application](roster.png)
 
@@ -13,7 +13,7 @@ startup. Any local process that can reach this teaching service can act as that
 coach. A deployment needs real authentication, session isolation, transport
 security and a retention policy for disconnected devices.
 
-## Follow the change
+## Reproduce a stale submission
 
 Run from the repository root, with the ledger service stopped.
 
